@@ -1,0 +1,324 @@
+{
+  "profiles": {
+    "anonymous-user": {
+      "role": "Student",
+      "updatedAt": "2026-07-23T04:33:28.875Z"
+    },
+    "STU-208869": {
+      "role": "Student",
+      "name": "ankush",
+      "studentId": "STU-208869",
+      "class": "mca",
+      "course": "2nd sem mca",
+      "learningGoal": "Software developer",
+      "profile_completed": true,
+      "updatedAt": "2026-07-23T04:29:25.208Z"
+    },
+    "STU-560205": {
+      "role": "Student",
+      "name": "ankush",
+      "studentId": "STU-560205",
+      "class": "8th",
+      "course": "8th",
+      "learningGoal": "math",
+      "profile_completed": true,
+      "updatedAt": "2026-07-23T04:56:57.937Z"
+    }
+  },
+  "sessions": {
+    "session-1784529870011": {
+      "sessionId": "session-1784529870011",
+      "userId": "anonymous",
+      "createdAt": "2026-07-21T06:34:07.061Z",
+      "lastMessageAt": "2026-07-23T04:57:22.462Z"
+    },
+    "session-1784622984843": {
+      "sessionId": "session-1784622984843",
+      "userId": "anonymous",
+      "createdAt": "2026-07-21T08:37:29.025Z",
+      "lastMessageAt": "2026-07-21T08:37:29.627Z"
+    }
+  },
+  "messages": {
+    "session-1784529870011": [
+      {
+        "id": "user-1784615647061",
+        "role": "user",
+        "text": "1️⃣ Student",
+        "timestamp": "2026-07-21T06:34:07.061Z"
+      },
+      {
+        "id": "bot-onboard-1784615647663",
+        "role": "model",
+        "text": "Great! Please tell me your Name:",
+        "timestamp": "2026-07-21T06:34:07.663Z"
+      },
+      {
+        "id": "user-1784615652809",
+        "role": "user",
+        "text": "ankush",
+        "timestamp": "2026-07-21T06:34:12.809Z"
+      },
+      {
+        "id": "bot-onboard-1784615653411",
+        "role": "model",
+        "text": "I have automatically generated a unique Student ID for you: **STU-208869** 🔑\n\nNow, please tell me your Class / Semester:",
+        "timestamp": "2026-07-21T06:34:13.411Z"
+      },
+      {
+        "id": "user-1784615657131",
+        "role": "user",
+        "text": "mca",
+        "timestamp": "2026-07-21T06:34:17.131Z"
+      },
+      {
+        "id": "bot-onboard-1784615657733",
+        "role": "model",
+        "text": "Please tell me your Course / Program:",
+        "timestamp": "2026-07-21T06:34:17.733Z"
+      },
+      {
+        "id": "user-1784615664113",
+        "role": "user",
+        "text": "2nd sem mca",
+        "timestamp": "2026-07-21T06:34:24.113Z"
+      },
+      {
+        "id": "bot-onboard-1784615664715",
+        "role": "model",
+        "text": "Please tell me your Learning Goal:",
+        "timestamp": "2026-07-21T06:34:24.715Z"
+      },
+      {
+        "id": "user-1784615670265",
+        "role": "user",
+        "text": "Software developer",
+        "timestamp": "2026-07-21T06:34:30.265Z"
+      },
+      {
+        "id": "bot-onboard-1784615670867",
+        "role": "model",
+        "text": "Welcome ankush 🎓\n\nYour profile has been created successfully.\n\nI can help you with:\n\n✅ Answering questions\n✅ Explaining concepts\n✅ Exam preparation\n✅ Assignments\n✅ Daily quizzes\n✅ Study plans\n✅ Progress tracking\n\nHow can I help you today?",
+        "timestamp": "2026-07-21T06:34:30.867Z"
+      },
+      {
+        "id": "user-1784615676398",
+        "role": "user",
+        "text": "Exam preparation",
+        "timestamp": "2026-07-21T06:34:36.398Z"
+      },
+      {
+        "id": "user-1784615910930",
+        "role": "user",
+        "text": "Study plans",
+        "timestamp": "2026-07-21T06:38:30.930Z"
+      },
+      {
+        "id": "user-1784619493528",
+        "role": "user",
+        "text": "Daily quizzes",
+        "timestamp": "2026-07-21T07:38:13.528Z"
+      },
+      {
+        "id": "user-1784720968941",
+        "role": "user",
+        "text": "Daily quizzes",
+        "timestamp": "2026-07-22T11:49:28.941Z"
+      },
+      {
+        "id": "user-1784723549702",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T12:32:29.702Z"
+      },
+      {
+        "id": "user-1784724023446",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T12:40:23.446Z"
+      },
+      {
+        "id": "user-1784725480834",
+        "role": "user",
+        "text": "DBMS help",
+        "timestamp": "2026-07-22T13:04:40.834Z"
+      },
+      {
+        "id": "user-1784725586777",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T13:06:26.777Z"
+      },
+      {
+        "id": "user-1784726169415",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T13:16:09.415Z"
+      },
+      {
+        "id": "user-1784726469089",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T13:21:09.089Z"
+      },
+      {
+        "id": "user-1784727178832",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T13:32:58.832Z"
+      },
+      {
+        "id": "user-1784728716678",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T13:58:36.678Z"
+      },
+      {
+        "id": "user-1784729270714",
+        "role": "user",
+        "text": "DBMS help",
+        "timestamp": "2026-07-22T14:07:50.714Z"
+      },
+      {
+        "id": "user-1784729523792",
+        "role": "user",
+        "text": "help",
+        "timestamp": "2026-07-22T14:12:03.792Z"
+      },
+      {
+        "id": "user-1784731410901",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T14:43:30.901Z"
+      },
+      {
+        "id": "user-1784732915036",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-22T15:08:35.036Z"
+      },
+      {
+        "id": "user-1784780159914",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-23T04:15:59.914Z"
+      },
+      {
+        "id": "bot-1784780170223",
+        "role": "model",
+        "text": "Hello ankush! 👋 \n\nIt looks like you are super excited—or maybe a little overwhelmed—about **DBMS (Database Management System)**! Don't worry at all, I am here to make it super easy and highly practical for you. \n\nAs an MCA student aiming to become a software developer, **DBMS is one of your absolute core pillars**. Whether you are building web apps, mobile apps, or backend systems, you will constantly design databases and write queries.\n\nTo get us started, here are the main areas of DBMS we can master together. Which one of these are you currently working on, or where are you feeling stuck?\n\n1. **SQL Queries & Joins** (Writing SELECT statements, INNER/LEFT/RIGHT Joins, Subqueries, Group By)\n2. **Database Design & Normalization** (ER Diagrams, 1NF, 2NF, 3NF, BCNF—*very popular in MCA exams and interviews!*)\n3. **Transaction & Concurrency Control** (ACID properties, Locks, 2-Phase Locking)\n4. **Indexing & Storage** (How databases search data quickly using B-Trees/B+ Trees)\n5. **NoSQL Databases** (MongoDB vs. SQL—great for modern software developers)\n\n**Tell me, ankush: Are you preparing for an exam, trying to write a specific SQL query, or working on a database project right now?** Let me know, and we can dive right in!",
+        "timestamp": "2026-07-23T04:16:10.223Z"
+      },
+      {
+        "id": "user-1784781203224",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-23T04:33:23.224Z"
+      },
+      {
+        "id": "bot-onboard-1784781205427",
+        "role": "model",
+        "text": "Hello 👋 Welcome to EduBot!\n\nI'm your AI Learning Companion.\n\nPlease tell me who you are:\n\n1️⃣ Student\n2️⃣ Parent\n3️⃣ Teacher",
+        "timestamp": "2026-07-23T04:33:25.427Z"
+      },
+      {
+        "id": "user-1784781208107",
+        "role": "user",
+        "text": "1",
+        "timestamp": "2026-07-23T04:33:28.107Z"
+      },
+      {
+        "id": "bot-onboard-1784781208820",
+        "role": "model",
+        "text": "Great! Please tell me your Name:",
+        "timestamp": "2026-07-23T04:33:28.820Z"
+      },
+      {
+        "id": "user-1784781211823",
+        "role": "user",
+        "text": "ankush",
+        "timestamp": "2026-07-23T04:33:31.823Z"
+      },
+      {
+        "id": "bot-onboard-1784781212526",
+        "role": "model",
+        "text": "I have automatically generated a unique Student ID for you: **STU-560205** 🔑\n\nNow, please tell me your Class / Semester:",
+        "timestamp": "2026-07-23T04:33:32.526Z"
+      },
+      {
+        "id": "user-1784781217403",
+        "role": "user",
+        "text": "8th",
+        "timestamp": "2026-07-23T04:33:37.403Z"
+      },
+      {
+        "id": "bot-onboard-1784781218575",
+        "role": "model",
+        "text": "Please tell me your Course / Program:",
+        "timestamp": "2026-07-23T04:33:38.575Z"
+      },
+      {
+        "id": "user-1784781228675",
+        "role": "user",
+        "text": "8th",
+        "timestamp": "2026-07-23T04:33:48.675Z"
+      },
+      {
+        "id": "bot-onboard-1784781229587",
+        "role": "model",
+        "text": "Please tell me your Learning Goal:",
+        "timestamp": "2026-07-23T04:33:49.587Z"
+      },
+      {
+        "id": "user-1784781244237",
+        "role": "user",
+        "text": "math",
+        "timestamp": "2026-07-23T04:34:04.237Z"
+      },
+      {
+        "id": "bot-onboard-1784781245127",
+        "role": "model",
+        "text": "Welcome ankush 🎓\n\nYour profile has been created successfully.\n\nI can help you with:\n\n✅ Answering questions\n✅ Explaining concepts\n✅ Exam preparation\n✅ Assignments\n✅ Daily quizzes\n✅ Study plans\n✅ Progress tracking\n\nHow can I help you today?",
+        "timestamp": "2026-07-23T04:34:05.127Z"
+      },
+      {
+        "id": "user-1784781256614",
+        "role": "user",
+        "text": "Answering questions",
+        "timestamp": "2026-07-23T04:34:16.614Z"
+      },
+      {
+        "id": "user-1784781550020",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-23T04:39:10.020Z"
+      },
+      {
+        "id": "user-1784782628527",
+        "role": "user",
+        "text": "hi",
+        "timestamp": "2026-07-23T04:57:08.527Z"
+      },
+      {
+        "id": "bot-1784782642462",
+        "role": "model",
+        "text": "Hi there, ankush! 👋 \n\nIt looks like you are in a super cheerful and energetic mood today! Let's channel that awesome energy into some fun **8th-grade Math**! 📐✨\n\nWhat are you working on in school right now? We can tackle anything you need help with, such as:\n\n1. **Linear Equations in One Variable** (solving for $x$ 🔍)\n2. **Exponents and Powers** (handling those tiny superscript numbers ⚡)\n3. **Algebraic Expressions and Identities** (factoring and simplifying)\n4. **Comparing Quantities** (Percentages, Profit & Loss, Simple & Compound Interest)\n5. **Practical Geometry / Understanding Quadrilaterals** (shapes, angles, and polygons 🟩)\n\nTell me what topic you'd like to master today, or share a specific math problem you are trying to solve, and we can solve it step-by-step together!",
+        "timestamp": "2026-07-23T04:57:22.462Z"
+      }
+    ],
+    "session-1784622984843": [
+      {
+        "id": "user-1784623049025",
+        "role": "user",
+        "text": "1️⃣ Student",
+        "timestamp": "2026-07-21T08:37:29.025Z"
+      },
+      {
+        "id": "bot-onboard-1784623049627",
+        "role": "model",
+        "text": "Great! Please tell me your Name:",
+        "timestamp": "2026-07-21T08:37:29.627Z"
+      }
+    ]
+  }
+}
