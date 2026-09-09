@@ -308,7 +308,45 @@ export const getChatHistory = async (sessionId: string): Promise<ChatMessage[]> 
   const local = initLocalDB();
   return local.messages[sessionId] || [];
 };
+export const DeleteChatHistory = async (sessionId: string): Promise<boolean> => {
+  // Delete from local DB
+  const local = initLocalDB();
+  delete local.messages[sessionId];
+  delete local.sessions[sessionId];
+  writeLocalDB(local);
 
+  // Delete from Firebase
+  const firestore = getFirestoreDB();
+
+  if (firestore) {
+    try {
+      console.log(`Deleting chat history for session ${sessionId}...`);
+
+      const messagesRef = firestore
+        .collection("chats")
+        .doc(sessionId)
+        .collection("messages");
+
+      const snapshot = await messagesRef.get();
+
+      for (const messageDoc of snapshot.docs) {
+        await messageDoc.ref.delete();
+      }
+
+      await firestore
+        .collection("chats")
+        .doc(sessionId)
+        .delete();
+
+      console.log(`Chat history deleted successfully for ${sessionId}`);
+    } catch (err: any) {
+      console.warn("Firestore DeleteChatHistory failed:", err.message);
+      throw err;
+    }
+  }
+
+  return true;
+};
 export const getChatSessions = async (): Promise<ChatSession[]> => {
   // Try Firebase first if configured, fall back to local
   const firestore = getFirestoreDB();
@@ -332,4 +370,62 @@ export const getChatSessions = async (): Promise<ChatSession[]> => {
   return Object.values(local.sessions).sort(
     (a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime()
   );
+};
+export interface QuizResult {
+  id: string;
+  studentId: string;
+  topic: string;
+  score: number;
+  totalQuestions: number;
+  percentage: number;
+  questions: {
+    question: string;
+    correct: boolean;
+    selectedOption: string;
+    correctOption: string;
+  }[];
+  completedAt: string;
+}
+
+export const saveQuizResult = async (
+  result: QuizResult
+): Promise<boolean> => {
+  const local = initLocalDB();
+
+  // Save locally as a fallback
+  const quizResults = (local as any).quizResults || {};
+
+  if (!quizResults[result.studentId]) {
+    quizResults[result.studentId] = [];
+  }
+
+  quizResults[result.studentId].push(result);
+
+  (local as any).quizResults = quizResults;
+  writeLocalDB(local);
+
+  // Save to Firebase when available
+  const firestore = getFirestoreDB();
+
+  if (firestore) {
+    try {
+      await firestore
+        .collection("quiz_results")
+        .doc(result.studentId)
+        .collection("attempts")
+        .doc(result.id)
+        .set(result);
+
+      console.log(
+        `Quiz result saved for student ${result.studentId}`
+      );
+    } catch (err: any) {
+      console.warn(
+        "Firestore saveQuizResult failed:",
+        err.message
+      );
+    }
+  }
+
+  return true;
 };

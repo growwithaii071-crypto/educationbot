@@ -135,6 +135,16 @@ export default function Chatbot({
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  // Ref used to auto-scroll to the latest message
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  // Confirmation dialog visibility states
+  const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
+  const [showResetConfirm, setShowResetConfirm] = useState<boolean>(false);
+
+  // Tone/style used in the chat input placeholder text
+  const [toneStyle, setToneStyle] = useState<string>("Friendly");
+
   // n8n Connection States (persisted in safeStorage)
   const [useN8N, setUseN8N] = useState<boolean>(() => {
     return safeStorage.getItem("use_n8n") === "true";
@@ -161,13 +171,6 @@ export default function Chatbot({
   const [aiProvider, setAiProvider] = useState<"gemini" | "openai">(() => {
     return (safeStorage.getItem("ai_provider") as "gemini" | "openai") || "openai";
   });
-
-  // Response tone style customization
-  const [toneStyle, setToneStyle] = useState<"standard" | "analogy" | "rigorous" | "summary">("standard");
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const [showResetConfirm, setShowResetConfirm] = useState(false);
-
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Load previous chat history from backend database (with Firebase and local fallback)
   useEffect(() => {
@@ -205,7 +208,7 @@ export default function Chatbot({
   useEffect(() => {
     if (messages.length === 0) return;
     const lastMsg = messages[messages.length - 1];
-    
+
     // Don't save if it's the welcome message or if we already saved it
     if (lastMsg.id === "welcome" || lastMsg.id === lastSavedMessageIdRef.current) return;
     // Don't save transient connection errors
@@ -291,20 +294,20 @@ export default function Chatbot({
     setIsLoading(true);
 
     // Sync user message to backend dashboard
-  await fetch("/api/dashboard-sync", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    eventType: "chat_message",
-    payload: {
-      role: "user",
-      text: trimmed,
-    },
-    sessionId,
-  }),
-});
+    await fetch("/api/dashboard-sync", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        eventType: "chat_message",
+        payload: {
+          role: "user",
+          text: trimmed,
+        },
+        sessionId,
+      }),
+    });
 
     // Client-side deterministic profile registration flow
     if (!profile.profile_completed) {
@@ -427,17 +430,6 @@ export default function Chatbot({
         onNotify("n8n Webhook URL is missing", "error");
         return;
       }
-
-      // Default tone prompt instructions for direct fallback
-      let finalPrompt = trimmed;
-      if (toneStyle === "analogy") {
-        finalPrompt = `[Tone Instruction: Explain this using an engaging, creative analogy or real-world metaphor. Avoid dry math/academic formulas until the basic metaphor is fully explained.] ${trimmed}`;
-      } else if (toneStyle === "rigorous") {
-        finalPrompt = `[Tone Instruction: Give a highly academic, mathematically and scientifically precise explanation. Define all terms, include rigorous steps, and provide formal proofs if relevant.] ${trimmed}`;
-      } else if (toneStyle === "summary") {
-        finalPrompt = `[Tone Instruction: Synthesize the concepts down into ultra-concise bullet points, highlighting only core formulas or historical facts.] ${trimmed}`;
-      }
-
       try {
         const response = await fetch("/api/n8n-proxy", {
           method: "POST",
@@ -478,7 +470,7 @@ export default function Chatbot({
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              message: finalPrompt,
+              message: trimmed,
               history: updatedMessages.map((m) => ({
                 role: m.role,
                 text: m.text,
@@ -516,22 +508,12 @@ export default function Chatbot({
       return;
     }
 
-    // Default: Route to Gemini AI API
-    let finalPrompt = trimmed;
-    if (toneStyle === "analogy") {
-      finalPrompt = `[Tone Instruction: Explain this using an engaging, creative analogy or real-world metaphor. Avoid dry math/academic formulas until the basic metaphor is fully explained.] ${trimmed}`;
-    } else if (toneStyle === "rigorous") {
-      finalPrompt = `[Tone Instruction: Give a highly academic, mathematically and scientifically precise explanation. Define all terms, include rigorous steps, and provide formal proofs if relevant.] ${trimmed}`;
-    } else if (toneStyle === "summary") {
-      finalPrompt = `[Tone Instruction: Synthesize the concepts down into ultra-concise bullet points, highlighting only core formulas or historical facts.] ${trimmed}`;
-    }
-
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: finalPrompt,
+          message: trimmed,
           history: updatedMessages.map((m) => ({
             role: m.role,
             text: m.text,
@@ -578,24 +560,25 @@ export default function Chatbot({
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleClearHistory = () => {
-    let greet = "Welcome back! History cleared. Let's tackle a new academic concept today. What are we studying?";
-    if (profile && profile.profile_completed && profile.role && profile.name) {
-      if (profile.role === "Student") greet = `Welcome back ${profile.name} 👋`;
-      else if (profile.role === "Teacher") greet = `Welcome back ${profile.name} 👨‍🏫`;
-      else if (profile.role === "Parent") greet = `Welcome back ${profile.name} 👨\u200D👩\u200D👧`;
+  const handleClearHistory = async () => {
+  try {
+    const response = await fetch(`/api/db/history/${sessionId}`, {
+      method: "DELETE",
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to delete chat history from database");
     }
-    setMessages([
-      {
-        id: "welcome",
-        role: "model",
-        text: greet,
-        timestamp: new Date(),
-      },
-    ]);
+
+    setMessages([]);
     safeStorage.removeItem("edubot_chat_history");
-    onNotify("Chat history cleared.", "info");
-  };
+
+    onNotify("Chat history cleared.", "success");
+  } catch (error) {
+    console.error("Failed to clear chat history:", error);
+    onNotify("Failed to clear chat history.", "error");
+  }
+};
 
   const getSuggestedQuestions = () => {
     if (!profile.profile_completed) {
@@ -644,7 +627,7 @@ export default function Chatbot({
               {useN8N
                 ? "Routed via n8n Webhook"
                 : aiProvider === "openai"
-                ? "Powered by ChatGPT (GPT-4o-mini)"
+                ? "Powered by OpenAI"
                 : "Powered by Gemini 3.5 Flash"}
             </p>
           </div>
@@ -663,7 +646,7 @@ export default function Chatbot({
           >
             <Settings className="h-4.5 w-4.5" />
           </button>
-          
+
           <button
             onClick={() => setShowClearConfirm(true)}
             title="Clear Chat History"
@@ -671,7 +654,7 @@ export default function Chatbot({
           >
             <Trash2 className="h-4.5 w-4.5" />
           </button>
-          
+
           <button
             onClick={onClose}
             className="rounded-lg p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors cursor-pointer"
@@ -680,70 +663,6 @@ export default function Chatbot({
           </button>
         </div>
       </div>
-
-      {/* Tone Preference Selector / Active n8n Indicator */}
-      {!showN8nSettings && (
-        <div className="border-b border-slate-100 bg-slate-50/50 p-3 flex items-center justify-between gap-1.5 flex-wrap">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-2">
-            {useN8N ? "Integration Mode:" : "Explanation Style:"}
-          </span>
-          {useN8N ? (
-            <div className="flex items-center gap-1.5 bg-indigo-50 text-indigo-700 px-3 py-1 rounded-md text-xs font-semibold">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-600"></span>
-              </span>
-              <span>n8n Webhook Connected</span>
-            </div>
-          ) : (
-            <div className="flex gap-1">
-              <button
-                onClick={() => setToneStyle("standard")}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
-                  toneStyle === "standard"
-                    ? "bg-white text-indigo-600 shadow-xs border border-slate-100"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                Standard
-              </button>
-              <button
-                onClick={() => setToneStyle("analogy")}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
-                  toneStyle === "analogy"
-                    ? "bg-white text-indigo-600 shadow-xs border border-slate-100"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-                title="Explains using helpful real world analogies"
-              >
-                Analogy (ELI5)
-              </button>
-              <button
-                onClick={() => setToneStyle("rigorous")}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
-                  toneStyle === "rigorous"
-                    ? "bg-white text-indigo-600 shadow-xs border border-slate-100"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-                title="Deep academic formula, formal definitions and proofs"
-              >
-                Rigorous
-              </button>
-              <button
-                onClick={() => setToneStyle("summary")}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
-                  toneStyle === "summary"
-                    ? "bg-white text-indigo-600 shadow-xs border border-slate-100"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-                title="Concise synthesized bullet points"
-              >
-                Summary
-              </button>
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Main Panel Body: Dynamic based on settings toggle */}
       {showN8nSettings ? (
@@ -1116,7 +1035,7 @@ function N8nSettingsPanel({
                 : "border-slate-200 hover:border-slate-300"
             }`}
           >
-            <span className="font-bold text-xs text-slate-900">ChatGPT (GPT-4o-mini)</span>
+            <span className="font-bold text-xs text-slate-900"></span>
             <span className="text-[10px] text-slate-500 font-medium">Fast, creative, OpenAI-powered</span>
           </button>
           <button
@@ -1270,10 +1189,10 @@ function N8nSettingsPanel({
             <span>Backend Dashboard Connection</span>
           </h4>
           <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${
-            syncLogs.length === 0 
-              ? "bg-slate-50 text-slate-500" 
-              : syncLogs[0]?.status === "success" 
-              ? "bg-emerald-50 text-emerald-700" 
+            syncLogs.length === 0
+              ? "bg-slate-50 text-slate-500"
+              : syncLogs[0]?.status === "success"
+              ? "bg-emerald-50 text-emerald-700"
               : "bg-amber-50 text-amber-700"
           }`}>
             <span className={`h-1.5 w-1.5 rounded-full ${
@@ -1283,14 +1202,14 @@ function N8nSettingsPanel({
                 ? "bg-emerald-500"
                 : "bg-amber-500"
             }`}></span>
-            {syncLogs.length === 0 
-              ? "Not Synced" 
-              : syncLogs[0]?.status === "success" 
-              ? "Connected" 
+            {syncLogs.length === 0
+              ? "Not Synced"
+              : syncLogs[0]?.status === "success"
+              ? "Connected"
               : "Offline (Local Cache)"}
           </span>
         </div>
-        
+
         <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
           Whenever you complete onboarding, send/receive chats, or finish quizzes, your actions are securely captured and transmitted to your backend dashboard.
         </p>
@@ -1330,7 +1249,7 @@ function N8nSettingsPanel({
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Live Synchronization Logs</span>
             <span className="text-[9px] font-semibold text-slate-400">{syncLogs.length} synced events</span>
           </div>
-          
+
           {syncLogs.length === 0 ? (
             <div className="text-center py-5 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
               <span className="text-[10px] text-slate-400 font-medium block px-4">No synchronization events recorded yet. Try starting a conversation or quiz!</span>
@@ -1345,8 +1264,8 @@ function N8nSettingsPanel({
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
                           <span className={`h-1.5 w-1.5 rounded-full ${
-                            log.status === "success" 
-                              ? "bg-emerald-500 animate-pulse" 
+                            log.status === "success"
+                              ? "bg-emerald-500 animate-pulse"
                               : log.status === "error"
                               ? "bg-rose-500"
                               : "bg-amber-500 animate-bounce"
@@ -1359,7 +1278,7 @@ function N8nSettingsPanel({
                           {new Date(log.timestamp).toLocaleTimeString()}
                         </span>
                       </div>
-                      
+
                       <button
                         type="button"
                         onClick={() => setShowLogPayloadId(isSelected ? null : log.id)}

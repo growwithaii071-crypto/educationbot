@@ -1,14 +1,16 @@
 import express from "express";
+import dotenv from "dotenv";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
-import dotenv from "dotenv";
+
 import {
   saveUserProfile,
   getUserProfile,
   saveChatMessage,
   getChatHistory,
-  getChatSessions
+  getChatSessions,
+  DeleteChatHistory
 } from "./server/db-manager";
 
 dotenv.config();
@@ -190,7 +192,6 @@ Collect only once:
 1. Parent Name
 2. Child Name
 3. Student ID
-4. Child Class
 
 Set:
 
@@ -443,6 +444,17 @@ app.get("/api/db/history/:sessionId", async (req, res) => {
     res.json({ success: true, history });
   } catch (err: any) {
     console.error("Error fetching chat history:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+// Route to delete chat history for a session
+app.delete("/api/db/history/:sessionId", async (req, res) => {
+  const { sessionId } = req.params;
+  try {
+    await DeleteChatHistory(sessionId);
+    res.json({ success: true, message: "Chat history successfully deleted." });
+  } catch (err: any) {
+    console.error("Error deleting chat history:", err);
     res.status(500).json({ error: err.message });
   }
 });

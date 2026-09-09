@@ -31,9 +31,9 @@ const PRESET_QUIZ: QuizQuestion[] = [
 
 interface PracticeQuizProps {
   onNotify: (message: string, type: "success" | "error" | "info") => void;
+  studentId?: string;
 }
-
-export default function PracticeQuiz({ onNotify }: PracticeQuizProps) {
+export default function PracticeQuiz({ onNotify, studentId }: PracticeQuizProps) {
   const [topic, setTopic] = useState("Quantum Physics basics");
   const [loading, setLoading] = useState(false);
   const [quiz, setQuiz] = useState<QuizState>({
@@ -121,7 +121,7 @@ Array<{
     }));
   };
 
-  const handleNext = () => {
+ const handleNext = async () => {
     if (quiz.currentIndex < quiz.questions.length - 1) {
       setQuiz((prev) => ({ ...prev, currentIndex: prev.currentIndex + 1 }));
     } else {
@@ -131,10 +131,33 @@ Array<{
       }, 0);
 
       setQuiz((prev) => ({ ...prev, isSubmitted: true }));
-
+try {
+  await fetch("/api/db/quiz-result", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      studentId,
+      topic,
+      score: computedScore,
+      totalQuestions: quiz.questions.length,
+      questions: quiz.questions.map((q, idx) => ({
+        question: q.question,
+        correct: finalAnswers[idx] === q.correctAnswer,
+        selectedOption: q.options[finalAnswers[idx]] || "None",
+        correctOption: q.options[q.correctAnswer],
+      })),
+      completedAt: new Date().toISOString(),
+    }),
+  });
+} catch (error) {
+  console.error("Failed to save quiz result:", error);
+}
       // Sync completed quiz results to backend dashboard
       import("../lib/sync").then(({ syncEvent }) => {
         syncEvent("quiz_result", {
+          
           topic,
           score: computedScore,
           totalQuestions: quiz.questions.length,

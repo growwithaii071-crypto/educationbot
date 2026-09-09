@@ -110,7 +110,7 @@ export default function App() {
             EduShape helps you shape your career. Personalizing secondary and high-level academic concepts through distraction-free, intelligent interfaces.
           </p>
           <div className="mt-8 border-t border-slate-800 pt-8 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-4">
-            <span>&copy; {new Date().getFullYear()} EduShape Platform. Built with Google Gemini 3.5.</span>
+            <span>&copy; {new Date().getFullYear()} EduShape Platform.</span>
             <div className="flex gap-4 justify-center">
               <span className="hover:text-white transition-colors cursor-pointer">Terms</span>
               <span className="hover:text-white transition-colors cursor-pointer">Privacy Policy</span>
